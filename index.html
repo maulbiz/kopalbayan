@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Koperasi Al Bayan Sejahtera</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --navy: #0f2744;
+  --navy2: #1a3a5c;
+  --blue: #1d6fa4;
+  --sky: #3b9fd1;
+  --accent: #f0a500;
+  --green: #16a34a;
+  --red: #dc2626;
+  --bg: #f0f4f8;
+  --card: #ffffff;
+  --border: #d1dde8;
+  --text: #1a2332;
+  --muted: #5a7088;
+  --light: #e8f0f7;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* HEADER */
+header {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 60%, var(--blue) 100%);
+  color: white; padding: 0 28px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px; position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 16px rgba(15,39,68,0.3);
+}
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-icon { width: 38px; height: 38px; background: var(--accent); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.logo h1 { font-size: 15px; font-weight: 700; line-height: 1.2; }
+.logo p { font-size: 11px; opacity: 0.7; font-weight: 400; }
+.header-actions { display: flex; gap: 8px; }
+
+/* NAV TABS */
+nav {
+  background: white; border-bottom: 1px solid var(--border);
+  padding: 0 28px; display: flex; gap: 0; overflow-x: auto;
+}
+.nav-tab {
+  padding: 14px 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+  border-bottom: 3px solid transparent; color: var(--muted);
+  white-space: nowrap; transition: all 0.2s; display: flex; align-items: center; gap: 7px;
+}
+.nav-tab:hover { color: var(--blue); }
+.nav-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+/* MAIN */
+main { padding: 24px 28px; max-width: 1400px; margin: 0 auto; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* STATS ROW */
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.stat-card {
+  background: white; border-radius: 14px; padding: 18px 20px;
+  border: 1px solid var(--border); position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+}
+.stat-card.blue::before { background: var(--blue); }
+.stat-card.green::before { background: var(--green); }
+.stat-card.red::before { background: var(--red); }
+.stat-card.accent::before { background: var(--accent); }
+.stat-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.stat-value { font-size: 22px; font-weight: 800; color: var(--text); font-family: 'DM Mono', monospace; }
+.stat-value.green { color: var(--green); }
+.stat-value.red { color: var(--red); }
+.stat-value.accent { color: var(--accent); }
+.stat-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* CARD */
+.card { background: white; border-radius: 14px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 20px; }
+.card-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.card-title { font-size: 14px; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+.card-body { padding: 20px; }
+
+/* FORM */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.form-group input, .form-group select, .form-group textarea {
+  border: 1.5px solid var(--border); border-radius: 8px; padding: 9px 12px;
+  font-size: 13px; font-family: inherit; color: var(--text);
+  transition: border-color 0.2s; background: white; outline: none;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(59,159,209,0.12); }
+.form-group.full { grid-column: 1 / -1; }
+
+/* BUTTONS */
+.btn {
+  padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; border: none; font-family: inherit; transition: all 0.15s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-primary { background: var(--blue); color: white; }
+.btn-primary:hover { background: var(--navy2); }
+.btn-success { background: var(--green); color: white; }
+.btn-success:hover { background: #15803d; }
+.btn-accent { background: var(--accent); color: var(--navy); }
+.btn-accent:hover { background: #d97706; }
+.btn-outline { background: white; color: var(--blue); border: 1.5px solid var(--blue); }
+.btn-outline:hover { background: var(--light); }
+.btn-danger { background: var(--red); color: white; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-sm { padding: 5px 12px; font-size: 12px; border-radius: 6px; }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  background: var(--navy); color: white; padding: 10px 12px;
+  text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.4px; white-space: nowrap;
+}
+thead th:first-child { border-radius: 0; }
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+tbody tr:hover { background: var(--light); }
+tbody tr:last-child { border-bottom: none; }
+td { padding: 10px 12px; vertical-align: middle; }
+td.mono { font-family: 'DM Mono', monospace; font-size: 12px; }
+
+/* BADGES */
+.badge {
+  display: inline-block; padding: 3px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+}
+.badge-green { background: #dcfce7; color: #15803d; }
+.badge-red { background: #fee2e2; color: #b91c1c; }
+.badge-yellow { background: #fef3c7; color: #92400e; }
+.badge-blue { background: #dbeafe; color: #1d4ed8; }
+.badge-gray { background: #f1f5f9; color: #475569; }
+
+/* SEARCH BAR */
+.search-bar {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+}
+.search-bar input, .search-bar select {
+  border: 1.5px solid var(--border); border-radius: 8px;
+  padding: 8px 12px; font-size: 13px; font-family: inherit;
+  outline: none; transition: border-color 0.2s;
+}
+.search-bar input:focus, .search-bar select:focus { border-color: var(--sky); }
+.search-bar input { min-width: 220px; }
+
+/* MODAL */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(15,39,68,0.5); z-index: 200;
+  align-items: center; justify-content: center; backdrop-filter: blur(2px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: white; border-radius: 16px; padding: 28px;
+  width: 90%; max-width: 680px; max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(15,39,68,0.3);
+}
+.modal-title { font-size: 16px; font-weight: 800; color: var(--navy); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+/* EMPTY STATE */
+.empty { text-align: center; padding: 48px 20px; color: var(--muted); }
+.empty .icon { font-size: 48px; margin-bottom: 12px; }
+.empty p { font-size: 14px; }
+
+/* KEUNTUNGAN CHIP */
+.profit-chip {
+  background: #ecfdf5; border: 1px solid #6ee7b7;
+  color: #065f46; font-family: 'DM Mono', monospace;
+  font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 5px;
+}
+
+/* SECTION DIVIDER */
+.section-label {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.8px;
+  padding: 0 0 8px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+}
+
+/* ALERT */
+.alert { border-radius: 10px; padding: 12px 16px; font-size: 13px; margin-bottom: 16px; }
+.alert-info { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+.alert-success { background: #dcfce7; color: #15803d; border: 1px solid #6ee7b7; }
+.alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  main { padding: 16px; }
+  header { padding: 0 16px; }
+  nav { padding: 0 16px; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🏫</div>
+    <div>
+      <h1>Koperasi Al Bayan Sejahtera</h1>
+      <p>Sistem Manajemen Seragam & Transaksi</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-outline btn-sm" style="color:white;border-color:rgba(255,255,255,0.4);" onclick="openModal('modal-import')">⬆ Import Excel</button>
+    <button class="btn btn-accent btn-sm" onclick="exportAll()">⬇ Export Excel</button>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-tab active" onclick="showPage('dashboard')">📊 Dashboard</div>
+  <div class="nav-tab" onclick="showPage('pemesanan')">📋 Pemesanan</div>
+  <div class="nav-tab" onclick="showPage('transaksi')">💰 Transaksi Kas</div>
+  <div class="nav-tab" onclick="showPage('laporan')">📈 Laporan Keuntungan</div>
+  <div class="nav-tab" onclick="showPage('piutang')">⚠️ Piutang</div>
+</nav>
+
+<main>
+
+<!-- ==================== DASHBOARD ==================== -->
+<div id="page-dashboard" class="page active">
+  <div class="stats-row" id="stats-row"></div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📋 Pemesanan Terbaru</div>
+        <button class="btn btn-outline btn-sm" onclick="showPage('pemesanan')">Lihat Semua</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nama</th><th>Seragam</th><th>Jual</th><th>Status</th></tr></thead>
+          <tbody id="dash-pemesanan"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">💰 Transaksi Terbaru</div>
+        <button class="btn btn-outline btn-sm" onclick="showPage('transaksi')">Lihat Semua</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tgl</th><th>Nama</th><th>Keterangan</th><th>Masuk</th><th>Keluar</th></tr></thead>
+          <tbody id="dash-transaksi"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PEMESANAN ==================== -->
+<div id="page-pemesanan" class="page">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📋 Data Pemesanan Seragam</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-success btn-sm" onclick="openModal('modal-pemesanan')">+ Tambah</button>
+        <button class="btn btn-outline btn-sm" onclick="exportPemesanan()">⬇ Export</button>
+      </div>
+    </div>
+    <div class="card-body" style="padding-bottom:0;">
+      <div class="search-bar" style="margin-bottom:16px;">
+        <input type="text" id="search-pemesanan" placeholder="🔍 Cari nama, seragam..." oninput="renderPemesanan()">
+        <select id="filter-seragam" onchange="renderPemesanan()">
+          <option value="">Semua Seragam</option>
+          <option>KHAS</option><option>OR</option><option>BATIK</option><option>PRAMUKA</option>
+          <option>MERAH PUTIH</option><option>ROK</option><option>ROK KHAS</option>
+          <option>ATASAN KHAS</option><option>ATASAN OR</option><option>ATASAN BATIK</option>
+          <option>KERUDUNG KHAS</option><option>KERUDUNG OR</option><option>KERUDUNG BATIK</option>
+          <option>CELANA OR</option><option>CELANA PRAMUKA</option>
+        </select>
+        <select id="filter-pelunasan" onchange="renderPemesanan()">
+          <option value="">Semua Status</option>
+          <option>LUNAS</option><option>BELUM BAYAR</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th><th>Tanggal</th><th>Nama</th><th>L/P</th><th>Kelas</th>
+            <th>Size</th><th>Seragam</th><th>Beli</th><th>Jual</th><th>Untung</th>
+            <th>Pembayaran</th><th>Tujuan</th><th>Status</th><th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-pemesanan"></tbody>
+      </table>
+    </div>
+    <div id="pem-empty" class="empty" style="display:none;">
+      <div class="icon">📭</div><p>Belum ada data pemesanan</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TRANSAKSI ==================== -->
+<div id="page-transaksi" class="page">
+  <div style="display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap; align-items:center;">
+    <select id="sel-bulan" onchange="renderTransaksi()" style="border:1.5px solid var(--border);border-radius:8px;padding:9px 14px;font-family:inherit;font-size:13px;font-weight:600;outline:none;">
+    </select>
+    <button class="btn btn-success btn-sm" onclick="openModal('modal-transaksi')">+ Tambah Transaksi</button>
+    <button class="btn btn-outline btn-sm" onclick="tambahBulan()">+ Bulan Baru</button>
+    <button class="btn btn-outline btn-sm" onclick="exportTransaksi()">⬇ Export Bulan Ini</button>
+  </div>
+
+  <div class="stats-row" id="stats-transaksi"></div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">💰 Buku Kas <span id="label-bulan" style="color:var(--muted);font-weight:400;"></span></div>
+      <div class="search-bar">
+        <input type="text" id="search-transaksi" placeholder="🔍 Cari nama/keterangan..." oninput="renderTransaksi()">
+        <select id="filter-tipe" onchange="renderTransaksi()">
+          <option value="">Semua</option>
+          <option value="masuk">Masuk</option>
+          <option value="keluar">Keluar</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>No</th><th>Tanggal</th><th>Nama</th><th>Kelas</th><th>Keterangan</th><th>Masuk</th><th>Keluar</th><th>Saldo</th><th>Aksi</th></tr>
+        </thead>
+        <tbody id="tbl-transaksi"></tbody>
+      </table>
+    </div>
+    <div id="trx-empty" class="empty" style="display:none;">
+      <div class="icon">📭</div><p>Belum ada transaksi bulan ini</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== LAPORAN KEUNTUNGAN ==================== -->
+<div id="page-laporan" class="page">
+  <div class="stats-row" id="stats-laporan"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🔴 Rekap Piutang per Siswa</div>
+        <div id="rekap-piutang-total" style="font-family:'DM Mono',monospace;font-weight:700;font-size:13px;color:var(--red);"></div>
+      </div>
+      <div class="search-bar" style="padding:12px 20px 0;">
+        <input type="text" id="search-rekap-piutang" placeholder="🔍 Cari nama / kelas..." oninput="renderLaporan()" style="width:100%;">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nama</th><th>Kelas</th><th>Item</th><th>Total Tagihan</th><th>Aksi</th></tr></thead>
+          <tbody id="tbl-rekap-piutang"></tbody>
+        </table>
+      </div>
+      <div id="rekap-piutang-empty" class="empty" style="display:none;">
+        <div class="icon">✅</div><p>Tidak ada piutang. Semua sudah lunas!</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">👕 Keuntungan per Jenis Seragam</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Jenis Seragam</th><th>Qty</th><th>Total Untung</th><th>Rata-rata</th></tr></thead>
+          <tbody id="tbl-laporan-seragam"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">📋 Ringkasan Keuangan</div></div>
+    <div class="card-body" id="ringkasan-body"></div>
+  </div>
+</div>
+
+<!-- ==================== PIUTANG ==================== -->
+<div id="page-piutang" class="page">
+  <div class="alert alert-warning">⚠️ Daftar ini menampilkan semua pemesanan dengan status <strong>BELUM BAYAR</strong>. Segera lakukan penagihan.</div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">⚠️ Daftar Piutang (Belum Lunas)</div>
+      <div id="total-piutang-label" style="font-weight:700;color:var(--red);font-family:'DM Mono',monospace;"></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tanggal</th><th>Nama</th><th>Kelas</th><th>Seragam</th><th>Jumlah</th><th>Aksi</th></tr></thead>
+        <tbody id="tbl-piutang"></tbody>
+      </table>
+    </div>
+    <div id="piutang-empty" class="empty" style="display:none;">
+      <div class="icon">✅</div><p>Tidak ada piutang. Semua sudah lunas!</p>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ==================== MODAL PEMESANAN ==================== -->
+<div id="modal-pemesanan" class="modal-overlay" onclick="closeModalOutside(event,'modal-pemesanan')">
+  <div class="modal">
+    <div class="modal-title">📋 <span id="modal-pem-title">Tambah Pemesanan</span></div>
+    <input type="hidden" id="pem-edit-id">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Tanggal</label>
+        <input type="date" id="pem-tanggal">
+      </div>
+      <div class="form-group">
+        <label>Nama Siswa</label>
+        <input type="text" id="pem-nama" placeholder="Nama lengkap">
+      </div>
+      <div class="form-group">
+        <label>L/P</label>
+        <select id="pem-lp">
+          <option value="">Pilih</option>
+          <option>L</option><option>P</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Kelas</label>
+        <input type="text" id="pem-kelas" placeholder="Contoh: 4A">
+      </div>
+      <div class="form-group">
+        <label>Size</label>
+        <input type="text" id="pem-size" placeholder="S / M / L / XL / dll">
+      </div>
+      <div class="form-group">
+        <label>Jenis Seragam</label>
+        <select id="pem-seragam" onchange="autoBeli()">
+          <option value="">Pilih seragam</option>
+          <option>KHAS</option><option>OR</option><option>BATIK</option><option>PRAMUKA</option>
+          <option>MERAH PUTIH</option><option>ROK</option><option>ROK KHAS</option>
+          <option>ATASAN KHAS</option><option>ATASAN OR</option><option>ATASAN BATIK</option>
+          <option>KERUDUNG KHAS</option><option>KERUDUNG OR</option><option>KERUDUNG BATIK</option>
+          <option>CELANA OR</option><option>CELANA PRAMUKA</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Harga Beli (Rp)</label>
+        <input type="number" id="pem-beli" placeholder="0" oninput="calcProfit()">
+      </div>
+      <div class="form-group">
+        <label>Harga Jual (Rp)</label>
+        <input type="number" id="pem-jual" placeholder="0" oninput="calcProfit()">
+      </div>
+      <div class="form-group">
+        <label>Keuntungan (otomatis)</label>
+        <input type="number" id="pem-untung" readonly style="background:#f0fdf4;color:#15803d;font-weight:700;">
+      </div>
+      <div class="form-group">
+        <label>Pembayaran</label>
+        <select id="pem-pembayaran">
+          <option>TUNAI</option><option>TRF</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tujuan</label>
+        <select id="pem-tujuan">
+          <option>TU</option><option>KOPERASI</option><option>KOPERAS</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Status Pelunasan</label>
+        <select id="pem-pelunasan">
+          <option>LUNAS</option><option>BELUM BAYAR</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Keterangan</label>
+        <input type="text" id="pem-keterangan" placeholder="Catatan tambahan (opsional)">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-pemesanan')">Batal</button>
+      <button class="btn btn-primary" onclick="savePemesanan()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL TRANSAKSI ==================== -->
+<div id="modal-transaksi" class="modal-overlay" onclick="closeModalOutside(event,'modal-transaksi')">
+  <div class="modal">
+    <div class="modal-title">💰 <span id="modal-trx-title">Tambah Transaksi</span></div>
+    <input type="hidden" id="trx-edit-id">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Tanggal</label>
+        <input type="date" id="trx-tanggal">
+      </div>
+      <div class="form-group">
+        <label>Nama</label>
+        <input type="text" id="trx-nama" placeholder="Nama / sumber">
+      </div>
+      <div class="form-group">
+        <label>Kelas</label>
+        <input type="text" id="trx-kelas" placeholder="Kelas (opsional)">
+      </div>
+      <div class="form-group full">
+        <label>Keterangan</label>
+        <input type="text" id="trx-ket" placeholder="Keterangan transaksi">
+      </div>
+      <div class="form-group">
+        <label>Tipe</label>
+        <select id="trx-tipe" onchange="toggleTrxAmount()">
+          <option value="masuk">Uang Masuk</option>
+          <option value="keluar">Uang Keluar</option>
+        </select>
+      </div>
+      <div class="form-group" id="grp-masuk">
+        <label>Jumlah Masuk (Rp)</label>
+        <input type="number" id="trx-masuk" placeholder="0">
+      </div>
+      <div class="form-group" id="grp-keluar" style="display:none;">
+        <label>Jumlah Keluar (Rp)</label>
+        <input type="number" id="trx-keluar" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>Bulan</label>
+        <select id="trx-bulan-sel"></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-transaksi')">Batal</button>
+      <button class="btn btn-primary" onclick="saveTransaksi()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL BULAN BARU ==================== -->
+<div id="modal-bulan" class="modal-overlay" onclick="closeModalOutside(event,'modal-bulan')">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-title">📅 Tambah Bulan Baru</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Nama Bulan</label>
+        <input type="text" id="new-bulan-nama" placeholder="Contoh: Maret 2026">
+      </div>
+      <div class="form-group full">
+        <label>Saldo Awal (dari bulan sebelumnya, Rp)</label>
+        <input type="number" id="new-bulan-saldo" placeholder="0">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-bulan')">Batal</button>
+      <button class="btn btn-primary" onclick="saveBulan()">✅ Buat Bulan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ======================= DATA STORE =======================
+let pemesanan = JSON.parse(localStorage.getItem('kop_pemesanan') || '[]');
+let transaksi = JSON.parse(localStorage.getItem('kop_transaksi') || '[]');
+let bulanList = JSON.parse(localStorage.getItem('kop_bulan') || '[]');
+let nextPemId = parseInt(localStorage.getItem('kop_pid') || '1');
+let nextTrxId = parseInt(localStorage.getItem('kop_tid') || '1');
+
+// Seed initial months if empty
+if (bulanList.length === 0) {
+  bulanList = [
+    { id: 'juli25', nama: 'Juli 2025', saldoAwal: 558500, keuntungan: 195000 },
+    { id: 'ags25', nama: 'Agustus 2025', saldoAwal: 0, keuntungan: 350000 },
+    { id: 'sep25', nama: 'September 2025', saldoAwal: 0, keuntungan: 135000 },
+    { id: 'okt25', nama: 'Oktober 2025', saldoAwal: 0, keuntungan: 0 },
+    { id: 'nov25', nama: 'November 2025', saldoAwal: 0, keuntungan: 0 },
+    { id: 'jan26', nama: 'Januari 2026', saldoAwal: 0, keuntungan: 0 },
+    { id: 'feb26', nama: 'Februari 2026', saldoAwal: 0, keuntungan: 0 },
+  ];
+  save();
+}
+
+function save() {
+  localStorage.setItem('kop_pemesanan', JSON.stringify(pemesanan));
+  localStorage.setItem('kop_transaksi', JSON.stringify(transaksi));
+  localStorage.setItem('kop_bulan', JSON.stringify(bulanList));
+  localStorage.setItem('kop_pid', nextPemId);
+  localStorage.setItem('kop_tid', nextTrxId);
+}
+
+// ======================= NAVIGATION =======================
+let currentPage = 'dashboard';
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(e => e.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(e => e.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  document.querySelectorAll('.nav-tab')[['dashboard','pemesanan','transaksi','laporan','piutang'].indexOf(p)].classList.add('active');
+  currentPage = p;
+  if (p === 'dashboard') renderDashboard();
+  if (p === 'pemesanan') renderPemesanan();
+  if (p === 'transaksi') renderTransaksiPage();
+  if (p === 'laporan') renderLaporan();
+  if (p === 'piutang') renderPiutang();
+}
+
+// ======================= HELPERS =======================
+function fmt(n) {
+  if (!n && n !== 0) return '-';
+  return 'Rp ' + Number(n).toLocaleString('id-ID');
+}
+function fmtDate(d) {
+  if (!d) return '-';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'2-digit' });
+}
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+
+// ======================= DASHBOARD =======================
+function renderDashboard() {
+  // Stats
+  const totalPem = pemesanan.length;
+  const totalKeuntunganPem = pemesanan.reduce((s, r) => s + (r.untung || 0), 0);
+  const belumBayar = pemesanan.filter(r => r.pelunasan === 'BELUM BAYAR').length;
+  const piutangVal = pemesanan.filter(r => r.pelunasan === 'BELUM BAYAR').reduce((s,r) => s + (r.jual||0), 0);
+  
+  const totalMasuk = transaksi.reduce((s, r) => s + (r.masuk || 0), 0);
+  const totalKeluar = transaksi.reduce((s, r) => s + (r.keluar || 0), 0);
+  const saldo = totalMasuk - totalKeluar;
+
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-card blue">
+      <div class="stat-label">Total Pemesanan</div>
+      <div class="stat-value">${totalPem}</div>
+      <div class="stat-sub">item seragam tercatat</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Keuntungan Seragam</div>
+      <div class="stat-value green">${fmt(totalKeuntunganPem)}</div>
+      <div class="stat-sub">dari data pemesanan</div>
+    </div>
+    <div class="stat-card accent">
+      <div class="stat-label">Saldo Kas</div>
+      <div class="stat-value accent">${fmt(saldo)}</div>
+      <div class="stat-sub">masuk ${fmt(totalMasuk)} | keluar ${fmt(totalKeluar)}</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Piutang (Belum Lunas)</div>
+      <div class="stat-value red">${fmt(piutangVal)}</div>
+      <div class="stat-sub">${belumBayar} item belum dibayar</div>
+    </div>
+  `;
+
+  // Recent pemesanan
+  const recent = [...pemesanan].slice(-8).reverse();
+  document.getElementById('dash-pemesanan').innerHTML = recent.length ? recent.map(r => `
+    <tr>
+      <td><strong>${r.nama}</strong></td>
+      <td>${r.seragam}</td>
+      <td class="mono">${fmt(r.jual)}</td>
+      <td><span class="badge ${r.pelunasan==='LUNAS'?'badge-green':'badge-red'}">${r.pelunasan||'-'}</span></td>
+    </tr>
+  `).join('') : '<tr><td colspan="4" class="empty" style="padding:20px;text-align:center;color:var(--muted)">Belum ada data</td></tr>';
+
+  // Recent transaksi
+  const recentTrx = [...transaksi].slice(-8).reverse();
+  document.getElementById('dash-transaksi').innerHTML = recentTrx.length ? recentTrx.map(r => `
+    <tr>
+      <td style="font-size:11px;">${fmtDate(r.tanggal)}</td>
+      <td>${r.nama || '-'}</td>
+      <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.ket || '-'}</td>
+      <td class="mono" style="color:var(--green);">${r.masuk ? fmt(r.masuk) : '-'}</td>
+      <td class="mono" style="color:var(--red);">${r.keluar ? fmt(r.keluar) : '-'}</td>
+    </tr>
+  `).join('') : '<tr><td colspan="5" class="empty" style="padding:20px;text-align:center;color:var(--muted)">Belum ada data</td></tr>';
+}
+
+// ======================= PEMESANAN =======================
+function renderPemesanan() {
+  const q = document.getElementById('search-pemesanan').value.toLowerCase();
+  const fs = document.getElementById('filter-seragam').value;
+  const fp = document.getElementById('filter-pelunasan').value;
+
+  let data = pemesanan.filter(r => {
+    const match = !q || (r.nama||'').toLowerCase().includes(q) || (r.seragam||'').toLowerCase().includes(q) || (r.kelas||'').toLowerCase().includes(q);
+    const ms = !fs || r.seragam === fs;
+    const mp = !fp || r.pelunasan === fp;
+    return match && ms && mp;
+  });
+
+  const tbody = document.getElementById('tbl-pemesanan');
+  document.getElementById('pem-empty').style.display = data.length ? 'none' : 'block';
+
+  tbody.innerHTML = data.map((r, i) => `
+    <tr>
+      <td style="color:var(--muted);font-size:12px;">${i+1}</td>
+      <td style="font-size:12px;">${fmtDate(r.tanggal)}</td>
+      <td><strong>${r.nama || '-'}</strong></td>
+      <td><span class="badge ${r.lp==='L'?'badge-blue':'badge-red'}">${r.lp||'-'}</span></td>
+      <td>${r.kelas || '-'}</td>
+      <td>${r.size || '-'}</td>
+      <td><span class="badge badge-gray">${r.seragam || '-'}</span></td>
+      <td class="mono">${fmt(r.beli)}</td>
+      <td class="mono"><strong>${fmt(r.jual)}</strong></td>
+      <td><span class="profit-chip">+${fmt(r.untung)}</span></td>
+      <td><span class="badge ${r.pembayaran==='TUNAI'?'badge-blue':'badge-yellow'}">${r.pembayaran||'-'}</span></td>
+      <td>${r.tujuan || '-'}</td>
+      <td><span class="badge ${r.pelunasan==='LUNAS'?'badge-green':'badge-red'}">${r.pelunasan||'-'}</span></td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-outline btn-sm" onclick="editPemesanan(${r.id})">✏️</button>
+        <button class="btn btn-sm" style="background:#fee2e2;color:#b91c1c;" onclick="deletePemesanan(${r.id})">🗑</button>
+        ${r.pelunasan === 'BELUM BAYAR' ? `<button class="btn btn-success btn-sm" onclick="lunaskan(${r.id})">✅ Lunas</button>` : ''}
+      </td>
+    </tr>
+  `).join('') || '';
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  if (id === 'modal-pemesanan') {
+    document.getElementById('pem-edit-id').value = '';
+    document.getElementById('modal-pem-title').textContent = 'Tambah Pemesanan';
+    ['pem-tanggal','pem-nama','pem-lp','pem-kelas','pem-size','pem-seragam','pem-beli','pem-jual','pem-untung','pem-pembayaran','pem-tujuan','pem-pelunasan','pem-keterangan'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el.tagName === 'SELECT') el.selectedIndex = 0;
+      else el.value = id === 'pem-tanggal' ? today() : '';
+    });
+  }
+  if (id === 'modal-transaksi') {
+    document.getElementById('trx-edit-id').value = '';
+    document.getElementById('modal-trx-title').textContent = 'Tambah Transaksi';
+    document.getElementById('trx-tanggal').value = today();
+    document.getElementById('trx-nama').value = '';
+    document.getElementById('trx-kelas').value = '';
+    document.getElementById('trx-ket').value = '';
+    document.getElementById('trx-masuk').value = '';
+    document.getElementById('trx-keluar').value = '';
+    document.getElementById('trx-tipe').value = 'masuk';
+    toggleTrxAmount();
+    // populate bulan select
+    const bsel = document.getElementById('trx-bulan-sel');
+    bsel.innerHTML = bulanList.map(b => `<option value="${b.id}">${b.nama}</option>`).join('');
+    // select current
+    const cur = document.getElementById('sel-bulan').value;
+    if (cur) bsel.value = cur;
+  }
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModalOutside(e, id) { if (e.target.id === id) closeModal(id); }
+
+function calcProfit() {
+  const b = parseFloat(document.getElementById('pem-beli').value) || 0;
+  const j = parseFloat(document.getElementById('pem-jual').value) || 0;
+  document.getElementById('pem-untung').value = j - b;
+}
+
+// Referensi harga (bisa disesuaikan)
+const hargaRef = {
+  'KHAS': { beli: 160000, jual: 175000 },
+  'OR': { beli: 160000, jual: 175000 },
+  'BATIK': { beli: 195000, jual: 210000 },
+  'PRAMUKA': { beli: 150000, jual: 165000 },
+  'MERAH PUTIH': { beli: 130000, jual: 145000 },
+};
+function autoBeli() {
+  const s = document.getElementById('pem-seragam').value;
+  if (hargaRef[s] && !document.getElementById('pem-beli').value) {
+    document.getElementById('pem-beli').value = hargaRef[s].beli;
+    document.getElementById('pem-jual').value = hargaRef[s].jual;
+    calcProfit();
+  }
+}
+
+function savePemesanan() {
+  const editId = document.getElementById('pem-edit-id').value;
+  const obj = {
+    tanggal: document.getElementById('pem-tanggal').value,
+    nama: document.getElementById('pem-nama').value.trim().toUpperCase(),
+    lp: document.getElementById('pem-lp').value,
+    kelas: document.getElementById('pem-kelas').value.toUpperCase(),
+    size: document.getElementById('pem-size').value.toUpperCase(),
+    seragam: document.getElementById('pem-seragam').value,
+    beli: parseFloat(document.getElementById('pem-beli').value) || 0,
+    jual: parseFloat(document.getElementById('pem-jual').value) || 0,
+    untung: parseFloat(document.getElementById('pem-untung').value) || 0,
+    pembayaran: document.getElementById('pem-pembayaran').value,
+    tujuan: document.getElementById('pem-tujuan').value,
+    pelunasan: document.getElementById('pem-pelunasan').value,
+    keterangan: document.getElementById('pem-keterangan').value,
+  };
+  if (!obj.nama || !obj.seragam) { alert('Nama dan Seragam wajib diisi!'); return; }
+
+  if (editId) {
+    const idx = pemesanan.findIndex(r => r.id == editId);
+    if (idx >= 0) pemesanan[idx] = { ...pemesanan[idx], ...obj };
+  } else {
+    obj.id = nextPemId++;
+    pemesanan.push(obj);
+  }
+  save();
+  closeModal('modal-pemesanan');
+  renderPemesanan();
+}
+
+function editPemesanan(id) {
+  const r = pemesanan.find(x => x.id === id);
+  if (!r) return;
+  openModal('modal-pemesanan');
+  document.getElementById('pem-edit-id').value = id;
+  document.getElementById('modal-pem-title').textContent = 'Edit Pemesanan';
+  document.getElementById('pem-tanggal').value = r.tanggal || today();
+  document.getElementById('pem-nama').value = r.nama || '';
+  document.getElementById('pem-lp').value = r.lp || '';
+  document.getElementById('pem-kelas').value = r.kelas || '';
+  document.getElementById('pem-size').value = r.size || '';
+  document.getElementById('pem-seragam').value = r.seragam || '';
+  document.getElementById('pem-beli').value = r.beli || '';
+  document.getElementById('pem-jual').value = r.jual || '';
+  document.getElementById('pem-untung').value = r.untung || '';
+  document.getElementById('pem-pembayaran').value = r.pembayaran || 'TUNAI';
+  document.getElementById('pem-tujuan').value = r.tujuan || 'TU';
+  document.getElementById('pem-pelunasan').value = r.pelunasan || 'LUNAS';
+  document.getElementById('pem-keterangan').value = r.keterangan || '';
+}
+
+function deletePemesanan(id) {
+  if (!confirm('Hapus data pemesanan ini?')) return;
+  pemesanan = pemesanan.filter(r => r.id !== id);
+  save(); renderPemesanan();
+}
+
+function lunaskan(id) {
+  const idx = pemesanan.findIndex(r => r.id === id);
+  if (idx >= 0) { pemesanan[idx].pelunasan = 'LUNAS'; save(); renderPemesanan(); renderPiutang(); }
+}
+
+function lunaskanSemua(idsStr) {
+  const ids = idsStr.split(',').map(Number);
+  ids.forEach(id => {
+    const idx = pemesanan.findIndex(r => r.id === id);
+    if (idx >= 0) pemesanan[idx].pelunasan = 'LUNAS';
+  });
+  save();
+  renderLaporan();
+  renderPiutang();
+  if (currentPage === 'pemesanan') renderPemesanan();
+  toast('✅ Semua piutang siswa ini sudah ditandai lunas!', '#16a34a');
+}
+
+// ======================= TRANSAKSI =======================
+function renderTransaksiPage() {
+  // populate bulan select
+  const sel = document.getElementById('sel-bulan');
+  const curVal = sel.value;
+  sel.innerHTML = bulanList.map(b => `<option value="${b.id}">${b.nama}</option>`).join('');
+  if (curVal && bulanList.find(b => b.id === curVal)) sel.value = curVal;
+  else sel.value = bulanList[bulanList.length - 1]?.id || '';
+  renderTransaksi();
+}
+
+function renderTransaksi() {
+  const bulanId = document.getElementById('sel-bulan').value;
+  const bulan = bulanList.find(b => b.id === bulanId);
+  document.getElementById('label-bulan').textContent = bulan ? `— ${bulan.nama}` : '';
+
+  const q = document.getElementById('search-transaksi').value.toLowerCase();
+  const ft = document.getElementById('filter-tipe').value;
+
+  let data = transaksi.filter(r => {
+    if (r.bulanId !== bulanId) return false;
+    const match = !q || (r.nama||'').toLowerCase().includes(q) || (r.ket||'').toLowerCase().includes(q);
+    const mt = !ft || (ft === 'masuk' ? r.masuk > 0 : r.keluar > 0);
+    return match && mt;
+  });
+
+  // Calculate running saldo
+  const saldoAwal = bulan?.saldoAwal || 0;
+  let totalMasuk = 0, totalKeluar = 0;
+  const withSaldo = data.map(r => {
+    totalMasuk += r.masuk || 0;
+    totalKeluar += r.keluar || 0;
+    return r;
+  });
+
+  // Compute running saldo from all (unfiltered) data sorted
+  const allBulan = transaksi.filter(r => r.bulanId === bulanId).sort((a,b) => new Date(a.tanggal) - new Date(b.tanggal));
+  const saldoMap = {};
+  let runSaldo = saldoAwal;
+  allBulan.forEach(r => {
+    runSaldo += (r.masuk||0) - (r.keluar||0);
+    saldoMap[r.id] = runSaldo;
+  });
+
+  const saldo = saldoAwal + transaksi.filter(r=>r.bulanId===bulanId).reduce((s,r)=>s+(r.masuk||0)-(r.keluar||0),0);
+  const tm = transaksi.filter(r=>r.bulanId===bulanId).reduce((s,r)=>s+(r.masuk||0),0);
+  const tk = transaksi.filter(r=>r.bulanId===bulanId).reduce((s,r)=>s+(r.keluar||0),0);
+
+  document.getElementById('stats-transaksi').innerHTML = `
+    <div class="stat-card green">
+      <div class="stat-label">Total Masuk</div>
+      <div class="stat-value green">${fmt(tm)}</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Total Keluar</div>
+      <div class="stat-value red">${fmt(tk)}</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Saldo Bulan Ini</div>
+      <div class="stat-value">${fmt(saldo)}</div>
+      <div class="stat-sub">Saldo awal: ${fmt(saldoAwal)}</div>
+    </div>
+    <div class="stat-card accent">
+      <div class="stat-label">Keuntungan Bulan</div>
+      <div class="stat-value accent">${fmt(bulan?.keuntungan || 0)}</div>
+    </div>
+  `;
+
+  const tbody = document.getElementById('tbl-transaksi');
+  document.getElementById('trx-empty').style.display = data.length ? 'none' : 'block';
+
+  tbody.innerHTML = data.map((r, i) => `
+    <tr>
+      <td style="color:var(--muted);font-size:12px;">${i+1}</td>
+      <td style="font-size:12px;">${fmtDate(r.tanggal)}</td>
+      <td><strong>${r.nama || '-'}</strong></td>
+      <td>${r.kelas || '-'}</td>
+      <td>${r.ket || '-'}</td>
+      <td class="mono" style="color:var(--green);">${r.masuk ? fmt(r.masuk) : '-'}</td>
+      <td class="mono" style="color:var(--red);">${r.keluar ? fmt(r.keluar) : '-'}</td>
+      <td class="mono"><strong>${fmt(saldoMap[r.id] || 0)}</strong></td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-outline btn-sm" onclick="editTransaksi(${r.id})">✏️</button>
+        <button class="btn btn-sm" style="background:#fee2e2;color:#b91c1c;" onclick="deleteTransaksi(${r.id})">🗑</button>
+      </td>
+    </tr>
+  `).join('') || '';
+}
+
+function toggleTrxAmount() {
+  const t = document.getElementById('trx-tipe').value;
+  document.getElementById('grp-masuk').style.display = t === 'masuk' ? '' : 'none';
+  document.getElementById('grp-keluar').style.display = t === 'keluar' ? '' : 'none';
+}
+
+function saveTransaksi() {
+  const editId = document.getElementById('trx-edit-id').value;
+  const tipe = document.getElementById('trx-tipe').value;
+  const obj = {
+    tanggal: document.getElementById('trx-tanggal').value,
+    nama: document.getElementById('trx-nama').value.trim().toUpperCase(),
+    kelas: document.getElementById('trx-kelas').value.toUpperCase(),
+    ket: document.getElementById('trx-ket').value,
+    masuk: tipe === 'masuk' ? (parseFloat(document.getElementById('trx-masuk').value) || 0) : 0,
+    keluar: tipe === 'keluar' ? (parseFloat(document.getElementById('trx-keluar').value) || 0) : 0,
+    bulanId: document.getElementById('trx-bulan-sel').value,
+  };
+  if (!obj.ket) { alert('Keterangan wajib diisi!'); return; }
+
+  if (editId) {
+    const idx = transaksi.findIndex(r => r.id == editId);
+    if (idx >= 0) transaksi[idx] = { ...transaksi[idx], ...obj };
+  } else {
+    obj.id = nextTrxId++;
+    transaksi.push(obj);
+  }
+  save();
+  closeModal('modal-transaksi');
+  renderTransaksi();
+}
+
+function editTransaksi(id) {
+  const r = transaksi.find(x => x.id === id);
+  if (!r) return;
+  openModal('modal-transaksi');
+  document.getElementById('trx-edit-id').value = id;
+  document.getElementById('modal-trx-title').textContent = 'Edit Transaksi';
+  document.getElementById('trx-tanggal').value = r.tanggal || today();
+  document.getElementById('trx-nama').value = r.nama || '';
+  document.getElementById('trx-kelas').value = r.kelas || '';
+  document.getElementById('trx-ket').value = r.ket || '';
+  const tipe = r.masuk > 0 ? 'masuk' : 'keluar';
+  document.getElementById('trx-tipe').value = tipe;
+  toggleTrxAmount();
+  document.getElementById('trx-masuk').value = r.masuk || '';
+  document.getElementById('trx-keluar').value = r.keluar || '';
+  const bsel = document.getElementById('trx-bulan-sel');
+  bsel.innerHTML = bulanList.map(b => `<option value="${b.id}">${b.nama}</option>`).join('');
+  bsel.value = r.bulanId;
+}
+
+function deleteTransaksi(id) {
+  if (!confirm('Hapus transaksi ini?')) return;
+  transaksi = transaksi.filter(r => r.id !== id);
+  save(); renderTransaksi();
+}
+
+function tambahBulan() { openModal('modal-bulan'); }
+
+function saveBulan() {
+  const nama = document.getElementById('new-bulan-nama').value.trim();
+  const saldo = parseFloat(document.getElementById('new-bulan-saldo').value) || 0;
+  if (!nama) { alert('Nama bulan wajib diisi!'); return; }
+  const id = nama.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g,'');
+  if (bulanList.find(b => b.id === id)) { alert('Bulan sudah ada!'); return; }
+  bulanList.push({ id, nama, saldoAwal: saldo, keuntungan: 0 });
+  save();
+  closeModal('modal-bulan');
+  renderTransaksiPage();
+}
+
+// ======================= LAPORAN =======================
+function renderLaporan() {
+  // Rekap piutang per siswa
+  const q = (document.getElementById('search-rekap-piutang')?.value || '').toLowerCase();
+  const belumBayar = pemesanan.filter(r => r.pelunasan === 'BELUM BAYAR');
+
+  // Grouping per siswa
+  const bySiswa = {};
+  belumBayar.forEach(r => {
+    const key = (r.nama || '-') + '||' + (r.kelas || '-');
+    if (!bySiswa[key]) bySiswa[key] = { nama: r.nama, kelas: r.kelas, items: [] };
+    bySiswa[key].items.push(r);
+  });
+
+  let siswaList = Object.values(bySiswa).sort((a,b) => {
+    const ta = a.items.reduce((s,r)=>s+(r.jual||0),0);
+    const tb = b.items.reduce((s,r)=>s+(r.jual||0),0);
+    return tb - ta;
+  });
+
+  if (q) siswaList = siswaList.filter(s =>
+    s.nama.toLowerCase().includes(q) || (s.kelas||'').toLowerCase().includes(q)
+  );
+
+  const totalPiutang = belumBayar.reduce((s,r)=>s+(r.jual||0),0);
+  document.getElementById('rekap-piutang-total').textContent = siswaList.length
+    ? `${belumBayar.length} item · ${fmt(totalPiutang)}` : '';
+  document.getElementById('rekap-piutang-empty').style.display = siswaList.length ? 'none' : 'block';
+
+  document.getElementById('tbl-rekap-piutang').innerHTML = siswaList.map(s => {
+    const total = s.items.reduce((sum,r)=>sum+(r.jual||0),0);
+    const detail = s.items.map(r =>
+      `<span class="badge badge-gray" style="margin:1px;">${r.seragam} ${fmt(r.jual)}</span>`
+    ).join(' ');
+    const ids = s.items.map(r=>r.id).join(',');
+    return `<tr>
+      <td>
+        <strong>${s.nama}</strong>
+        <div style="margin-top:4px;line-height:1.8;">${detail}</div>
+      </td>
+      <td>${s.kelas || '-'}</td>
+      <td style="text-align:center;font-weight:700;">${s.items.length}</td>
+      <td class="mono" style="color:var(--red);font-weight:700;">${fmt(total)}</td>
+      <td><button class="btn btn-success btn-sm" onclick="lunaskanSemua('${ids}')">✅ Lunas Semua</button></td>
+    </tr>`;
+  }).join('') || '';
+
+  // Per seragam
+  const bySeragam = {};
+  pemesanan.forEach(r => {
+    if (!bySeragam[r.seragam]) bySeragam[r.seragam] = { qty: 0, total: 0 };
+    bySeragam[r.seragam].qty++;
+    bySeragam[r.seragam].total += r.untung || 0;
+  });
+  document.getElementById('tbl-laporan-seragam').innerHTML = Object.entries(bySeragam)
+    .sort((a,b) => b[1].total - a[1].total)
+    .map(([k, v]) => `<tr>
+      <td><span class="badge badge-gray">${k}</span></td>
+      <td style="text-align:center;">${v.qty}</td>
+      <td class="mono" style="color:var(--green);">${fmt(v.total)}</td>
+      <td class="mono">${fmt(Math.round(v.total/v.qty))}</td>
+    </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Belum ada data</td></tr>';
+
+  // Stats
+  const totalKeunt = pemesanan.reduce((s,r)=>s+(r.untung||0),0);
+  const totalMasuk = transaksi.reduce((s,r)=>s+(r.masuk||0),0);
+  const totalKeluar = transaksi.reduce((s,r)=>s+(r.keluar||0),0);
+  document.getElementById('stats-laporan').innerHTML = `
+    <div class="stat-card green">
+      <div class="stat-label">Total Keuntungan Seragam</div>
+      <div class="stat-value green">${fmt(totalKeunt)}</div>
+      <div class="stat-sub">dari ${pemesanan.length} item</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Total Kas Masuk</div>
+      <div class="stat-value">${fmt(totalMasuk)}</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Total Kas Keluar</div>
+      <div class="stat-value red">${fmt(totalKeluar)}</div>
+    </div>
+    <div class="stat-card accent">
+      <div class="stat-label">Saldo Kas Keseluruhan</div>
+      <div class="stat-value accent">${fmt(totalMasuk-totalKeluar)}</div>
+    </div>
+  `;
+
+  // Ringkasan
+  const piutang = pemesanan.filter(r=>r.pelunasan==='BELUM BAYAR').reduce((s,r)=>s+(r.jual||0),0);
+  document.getElementById('ringkasan-body').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div>
+        <div class="section-label">Ringkasan Pemesanan</div>
+        <table style="width:100%;font-size:13px;">
+          <tr><td style="padding:6px 0;color:var(--muted);">Total Item Terjual</td><td class="mono" style="text-align:right;"><strong>${pemesanan.length}</strong></td></tr>
+          <tr><td style="padding:6px 0;color:var(--muted);">Total Nilai Jual</td><td class="mono" style="text-align:right;color:var(--blue);">${fmt(pemesanan.reduce((s,r)=>s+(r.jual||0),0))}</td></tr>
+          <tr><td style="padding:6px 0;color:var(--muted);">Total Nilai Beli</td><td class="mono" style="text-align:right;">${fmt(pemesanan.reduce((s,r)=>s+(r.beli||0),0))}</td></tr>
+          <tr><td style="padding:6px 0;color:var(--muted);">Total Keuntungan</td><td class="mono" style="text-align:right;color:var(--green);font-weight:700;">${fmt(totalKeunt)}</td></tr>
+          <tr><td style="padding:6px 0;color:var(--muted);">Piutang Belum Lunas</td><td class="mono" style="text-align:right;color:var(--red);">${fmt(piutang)}</td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="section-label">Ringkasan Kas</div>
+        <table style="width:100%;font-size:13px;">
+          <tr><td style="padding:6px 0;color:var(--muted);">Total Uang Masuk</td><td class="mono" style="text-align:right;color:var(--green);">${fmt(totalMasuk)}</td></tr>
+          <tr><td style="padding:6px 0;color:var(--muted);">Total Uang Keluar</td><td class="mono" style="text-align:right;color:var(--red);">${fmt(totalKeluar)}</td></tr>
+          <tr><td style="padding:6px 0;color:var(--muted);">Saldo Kas</td><td class="mono" style="text-align:right;font-weight:700;">${fmt(totalMasuk-totalKeluar)}</td></tr>
+          <tr><td style="padding:6px 0;color:var(--muted);">Jumlah Bulan Tercatat</td><td class="mono" style="text-align:right;">${bulanList.length} bulan</td></tr>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ======================= PIUTANG =======================
+function renderPiutang() {
+  const data = pemesanan.filter(r => r.pelunasan === 'BELUM BAYAR');
+  const total = data.reduce((s,r) => s + (r.jual||0), 0);
+  document.getElementById('total-piutang-label').textContent = `Total: ${fmt(total)}`;
+  document.getElementById('piutang-empty').style.display = data.length ? 'none' : 'block';
+  document.getElementById('tbl-piutang').innerHTML = data.map(r => `
+    <tr>
+      <td style="font-size:12px;">${fmtDate(r.tanggal)}</td>
+      <td><strong>${r.nama}</strong></td>
+      <td>${r.kelas || '-'}</td>
+      <td><span class="badge badge-gray">${r.seragam}</span></td>
+      <td class="mono" style="color:var(--red);font-weight:700;">${fmt(r.jual)}</td>
+      <td><button class="btn btn-success btn-sm" onclick="lunaskan(${r.id})">✅ Tandai Lunas</button></td>
+    </tr>
+  `).join('') || '';
+}
+
+// ======================= EXPORT =======================
+function exportPemesanan() {
+  const ws = XLSX.utils.json_to_sheet(pemesanan.map((r,i) => ({
+    NO: i+1,
+    TANGGAL: r.tanggal, NAMA: r.nama, 'L/P': r.lp, KELAS: r.kelas,
+    SIZE: r.size, SERAGAM: r.seragam,
+    BELI: r.beli, JUAL: r.jual, KEUNTUNGAN: r.untung,
+    PEMBAYARAN: r.pembayaran, TUJUAN: r.tujuan, PELUNASAN: r.pelunasan,
+    KETERANGAN: r.keterangan
+  })));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Pemesanan');
+  XLSX.writeFile(wb, 'PEMESANAN_Export.xlsx');
+}
+
+function exportTransaksi() {
+  const bulanId = document.getElementById('sel-bulan').value;
+  const bulan = bulanList.find(b => b.id === bulanId);
+  const data = transaksi.filter(r => r.bulanId === bulanId);
+  const ws = XLSX.utils.json_to_sheet(data.map((r,i) => ({
+    NO: i+1, TANGGAL: r.tanggal, NAMA: r.nama,
+    KELAS: r.kelas, KETERANGAN: r.ket,
+    MASUK: r.masuk || '', KELUAR: r.keluar || ''
+  })));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, bulan?.nama || 'Transaksi');
+  XLSX.writeFile(wb, `TRANSAKSI_${bulan?.nama || bulanId}.xlsx`);
+}
+
+function exportAll() {
+  const wb = XLSX.utils.book_new();
+
+  // Sheet pemesanan
+  const ws1 = XLSX.utils.json_to_sheet(pemesanan.map((r,i) => ({
+    NO: i+1, TANGGAL: r.tanggal, NAMA: r.nama, 'L/P': r.lp, KELAS: r.kelas,
+    SIZE: r.size, SERAGAM: r.seragam,
+    BELI: r.beli, JUAL: r.jual, KEUNTUNGAN: r.untung,
+    PEMBAYARAN: r.pembayaran, TUJUAN: r.tujuan, PELUNASAN: r.pelunasan
+  })));
+  XLSX.utils.book_append_sheet(wb, ws1, 'Pemesanan');
+
+  // Sheet per bulan
+  bulanList.forEach(b => {
+    const data = transaksi.filter(r => r.bulanId === b.id);
+    if (data.length) {
+      const ws = XLSX.utils.json_to_sheet(data.map((r,i) => ({
+        NO: i+1, TANGGAL: r.tanggal, NAMA: r.nama,
+        KELAS: r.kelas, KETERANGAN: r.ket,
+        MASUK: r.masuk || '', KELUAR: r.keluar || ''
+      })));
+      XLSX.utils.book_append_sheet(wb, ws, b.nama.substring(0,31));
+    }
+  });
+
+  // Sheet laporan
+  const laporanData = bulanList.map(b => ({
+    BULAN: b.nama,
+    SALDO_AWAL: b.saldoAwal || 0,
+    TOTAL_MASUK: transaksi.filter(r=>r.bulanId===b.id).reduce((s,r)=>s+(r.masuk||0),0),
+    TOTAL_KELUAR: transaksi.filter(r=>r.bulanId===b.id).reduce((s,r)=>s+(r.keluar||0),0),
+    KEUNTUNGAN: b.keuntungan || 0,
+  }));
+  const ws2 = XLSX.utils.json_to_sheet(laporanData);
+  XLSX.utils.book_append_sheet(wb, ws2, 'Laporan Bulanan');
+
+  XLSX.writeFile(wb, 'Koperasi_AlBayan_Export.xlsx');
+}
+
+// ======================= IMPORT =======================
+
+function previewImport(type) {
+  const file = document.getElementById('file-' + type).files[0];
+  if (!file) return;
+  const el = document.getElementById('preview-' + type);
+  el.textContent = `📄 File dipilih: ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+}
+
+function readXLSX(fileInputId) {
+  return new Promise((resolve, reject) => {
+    const file = document.getElementById(fileInputId).files[0];
+    if (!file) { reject('Pilih file terlebih dahulu!'); return; }
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const wb = XLSX.read(e.target.result, { type: 'array', cellDates: true });
+        resolve(wb);
+      } catch(err) { reject('Gagal membaca file: ' + err.message); }
+    };
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+function excelDateToStr(val) {
+  if (!val) return '';
+  if (val instanceof Date) {
+    return val.toISOString().split('T')[0];
+  }
+  if (typeof val === 'number') {
+    // Excel serial date
+    const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+    return d.toISOString().split('T')[0];
+  }
+  if (typeof val === 'string' && val.match(/\d{4}/)) return val.substring(0,10);
+  return String(val);
+}
+
+function toast(msg, color) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.background = color || 'var(--navy)';
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3500);
+}
+
+async function doImportPemesanan() {
+  try {
+    const wb = await readXLSX('file-pemesanan');
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, { raw: false, defval: '' });
+
+    // Cari header row (bisa di baris 1 atau setelah judul)
+    let dataRows = rows;
+
+    // Filter hanya baris yang punya NAMA / Nama
+    const key_nama = Object.keys(rows[0] || {}).find(k => k.toUpperCase().includes('NAMA')) || 'NAMA';
+    const key_tgl = Object.keys(rows[0] || {}).find(k => k.toUpperCase().includes('TANGGAL') || k.toUpperCase().includes('NOTA')) || 'NOTA TANGGAL';
+    const key_seragam = Object.keys(rows[0] || {}).find(k => k.toUpperCase().includes('SERAGAM')) || 'SERAGAM';
+    const key_beli = Object.keys(rows[0] || {}).find(k => k.toUpperCase() === 'BELI') || 'BELI';
+    const key_jual = Object.keys(rows[0] || {}).find(k => k.toUpperCase() === 'JUAL') || 'JUAL';
+    const key_untung = Object.keys(rows[0] || {}).find(k => k.toUpperCase().includes('KEUNTUNGAN')) || 'KEUNTUNGAN';
+    const key_lp = Object.keys(rows[0] || {}).find(k => k.toUpperCase() === 'L/P') || 'L/P';
+    const key_kelas = Object.keys(rows[0] || {}).find(k => k.toUpperCase() === 'KELAS') || 'KELAS';
+    const key_size = Object.keys(rows[0] || {}).find(k => k.toUpperCase() === 'SIZE') || 'SIZE';
+    const key_bayar = Object.keys(rows[0] || {}).find(k => k.toUpperCase().includes('PEMBAYARAN')) || 'PEMBAYARAN';
+    const key_tujuan = Object.keys(rows[0] || {}).find(k => k.toUpperCase() === 'TUJUAN') || 'TUJUAN';
+    const key_lunas = Object.keys(rows[0] || {}).find(k => k.toUpperCase().includes('PELUNASAN')) || 'PELUNASAN';
+    const key_ket = Object.keys(rows[0] || {}).find(k => k.toUpperCase().includes('KETERANGAN')) || 'KETERANGAN';
+
+    let count = 0;
+    dataRows.forEach(r => {
+      const nama = String(r[key_nama] || '').trim().toUpperCase();
+      const seragam = String(r[key_seragam] || '').trim().toUpperCase();
+      if (!nama || nama === 'NAMA' || !seragam || seragam === 'SERAGAM') return; // skip header/empty
+      
+      const beli = parseFloat(String(r[key_beli]).replace(/[^0-9.-]/g,'')) || 0;
+      const jual = parseFloat(String(r[key_jual]).replace(/[^0-9.-]/g,'')) || 0;
+      const untung = parseFloat(String(r[key_untung]).replace(/[^0-9.-]/g,'')) || (jual - beli);
+
+      const obj = {
+        id: nextPemId++,
+        tanggal: excelDateToStr(r[key_tgl]),
+        nama, lp: r[key_lp] || '',
+        kelas: String(r[key_kelas] || '').toUpperCase(),
+        size: String(r[key_size] || '').toUpperCase(),
+        seragam, beli, jual, untung,
+        pembayaran: r[key_bayar] || 'TUNAI',
+        tujuan: r[key_tujuan] || 'TU',
+        pelunasan: r[key_lunas] || 'LUNAS',
+        keterangan: r[key_ket] || '',
+      };
+      pemesanan.push(obj);
+      count++;
+    });
+
+    save();
+    document.getElementById('preview-pemesanan').innerHTML = `<span style="color:var(--green);font-weight:700;">✅ Berhasil import ${count} baris pemesanan!</span>`;
+    toast(`✅ ${count} data pemesanan berhasil diimport!`, '#16a34a');
+    if (currentPage === 'pemesanan') renderPemesanan();
+    renderDashboard();
+  } catch(e) {
+    toast('❌ ' + e, '#dc2626');
+    document.getElementById('preview-pemesanan').innerHTML = `<span style="color:var(--red);">❌ ${e}</span>`;
+  }
+}
+
+async function doImportTransaksi() {
+  try {
+    const wb = await readXLSX('file-transaksi');
+    let totalCount = 0;
+    let bulanCount = 0;
+
+    // Skip sheets yang bukan data bulanan (e.g. 'Laporan Bulanan')
+    const skipSheets = ['laporan', 'ringkasan', 'summary'];
+
+    for (const sheetName of wb.SheetNames) {
+      if (skipSheets.some(s => sheetName.toLowerCase().includes(s))) continue;
+
+      const ws = wb.Sheets[sheetName];
+      // Baca raw untuk detect header row
+      const raw = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      
+      // Cari baris header (NO, TANGGAL, dll) - biasanya row ke-10 di format asli
+      let headerRowIdx = -1;
+      for (let i = 0; i < Math.min(raw.length, 15); i++) {
+        const row = raw[i].map(c => String(c).toUpperCase());
+        if (row.some(c => c.includes('TANGGAL')) && row.some(c => c.includes('MASUK') || c.includes('KELUAR') || c.includes('NAMA'))) {
+          headerRowIdx = i;
+          break;
+        }
+      }
+      if (headerRowIdx === -1) continue;
+
+      // Cari saldo awal bulan dari header rows
+      let saldoAwal = 0;
+      for (let i = 0; i < headerRowIdx; i++) {
+        const row = raw[i];
+        for (let j = 0; j < row.length; j++) {
+          if (String(row[j]).toLowerCase().includes('saldo') && !String(row[j]).toLowerCase().includes('saldo bulan') && typeof row[j+1] === 'number') {
+            // skip, saldo awal ada di transaksi pertama
+          }
+        }
+      }
+
+      // Parse data dengan header row yang ditemukan
+      const headers = raw[headerRowIdx].map(c => String(c).trim().toUpperCase());
+      const iNo = headers.findIndex(h => h === 'NO');
+      const iTgl = headers.findIndex(h => h.includes('TANGGAL'));
+      const iNama = headers.findIndex(h => h === 'NAMA');
+      const iKelas = headers.findIndex(h => h === 'KELAS');
+      const iKet = headers.findIndex(h => h === 'KETERANGAN');
+      const iMasuk = headers.findIndex(h => h === 'MASUK');
+      const iKeluar = headers.findIndex(h => h === 'KELUAR');
+
+      if (iTgl === -1 || (iMasuk === -1 && iKeluar === -1)) continue;
+
+      // Buat/cari bulan
+      const bulanNama = sheetName; 
+      const bulanId = sheetName.toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');
+      let bulan = bulanList.find(b => b.id === bulanId);
+      if (!bulan) {
+        bulan = { id: bulanId, nama: bulanNama, saldoAwal: 0, keuntungan: 0 };
+        bulanList.push(bulan);
+        bulanCount++;
+      }
+
+      // Cari saldo awal dari baris pertama data (biasanya keterangan "Saldo Bulan xxx")
+      let firstDataSaldo = 0;
+      const dataRows = raw.slice(headerRowIdx + 1);
+      for (const row of dataRows) {
+        const ket = String(row[iKet] || '').toUpperCase();
+        const masuk = parseFloat(String(row[iMasuk] || '').replace(/[^0-9.-]/g,'')) || 0;
+        if (ket.includes('SALDO') && masuk > 0 && !bulan.saldoAwal) {
+          bulan.saldoAwal = masuk;
+          firstDataSaldo = masuk;
+          break;
+        }
+      }
+
+      let count = 0;
+      for (const row of dataRows) {
+        const tgl = row[iTgl];
+        if (!tgl && !row[iNama]) continue;
+        const tglStr = excelDateToStr(tgl);
+        if (!tglStr || tglStr.length < 6) continue;
+
+        const masuk = parseFloat(String(row[iMasuk] || '').replace(/[^0-9.-]/g,'')) || 0;
+        const keluar = parseFloat(String(row[iKeluar] || '').replace(/[^0-9.-]/g,'')) || 0;
+        if (masuk === 0 && keluar === 0) continue;
+
+        const obj = {
+          id: nextTrxId++,
+          tanggal: tglStr,
+          nama: String(row[iNama] || '').toUpperCase(),
+          kelas: String(row[iKelas] || '').toUpperCase(),
+          ket: String(row[iKet] || ''),
+          masuk, keluar,
+          bulanId,
+        };
+        transaksi.push(obj);
+        count++;
+        totalCount++;
+      }
+    }
+
+    save();
+    document.getElementById('preview-transaksi').innerHTML = `<span style="color:var(--green);font-weight:700;">✅ Berhasil import ${totalCount} transaksi dari ${wb.SheetNames.length} sheet${bulanCount > 0 ? `, ${bulanCount} bulan baru ditambahkan` : ''}!</span>`;
+    toast(`✅ ${totalCount} transaksi dari ${wb.SheetNames.length} sheet berhasil diimport!`, '#16a34a');
+    if (currentPage === 'transaksi') renderTransaksiPage();
+    renderDashboard();
+  } catch(e) {
+    toast('❌ ' + e, '#dc2626');
+    document.getElementById('preview-transaksi').innerHTML = `<span style="color:var(--red);">❌ ${e}</span>`;
+  }
+}
+
+async function doImportSystem() {
+  try {
+    const wb = await readXLSX('file-system');
+    let pemCount = 0, trxCount = 0;
+
+    // Sheet Pemesanan
+    if (wb.SheetNames.includes('Pemesanan')) {
+      const ws = wb.Sheets['Pemesanan'];
+      const rows = XLSX.utils.sheet_to_json(ws, { raw: false, defval: '' });
+      rows.forEach(r => {
+        if (!r.NAMA || r.NAMA === 'NAMA') return;
+        const beli = parseFloat(String(r.BELI||'').replace(/[^0-9.-]/g,'')) || 0;
+        const jual = parseFloat(String(r.JUAL||'').replace(/[^0-9.-]/g,'')) || 0;
+        pemesanan.push({
+          id: nextPemId++,
+          tanggal: excelDateToStr(r.TANGGAL),
+          nama: String(r.NAMA||'').toUpperCase(),
+          lp: r['L/P']||'', kelas: r.KELAS||'', size: r.SIZE||'',
+          seragam: r.SERAGAM||'',
+          beli, jual,
+          untung: parseFloat(String(r.KEUNTUNGAN||'').replace(/[^0-9.-]/g,'')) || (jual-beli),
+          pembayaran: r.PEMBAYARAN||'TUNAI',
+          tujuan: r.TUJUAN||'TU',
+          pelunasan: r.PELUNASAN||'LUNAS',
+          keterangan: r.KETERANGAN||'',
+        });
+        pemCount++;
+      });
+    }
+
+    // Sheet Laporan Bulanan (untuk data bulan)
+    if (wb.SheetNames.includes('Laporan Bulanan')) {
+      const ws = wb.Sheets['Laporan Bulanan'];
+      const rows = XLSX.utils.sheet_to_json(ws, { raw: false, defval: '' });
+      rows.forEach(r => {
+        if (!r.BULAN) return;
+        const id = String(r.BULAN).toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');
+        if (!bulanList.find(b => b.id === id)) {
+          bulanList.push({ id, nama: r.BULAN, saldoAwal: parseFloat(r.SALDO_AWAL)||0, keuntungan: parseFloat(r.KEUNTUNGAN)||0 });
+        }
+      });
+    }
+
+    // Sheet transaksi per bulan (semua sheet kecuali Pemesanan & Laporan)
+    for (const sn of wb.SheetNames) {
+      if (['Pemesanan','Laporan Bulanan'].includes(sn)) continue;
+      const ws = wb.Sheets[sn];
+      const rows = XLSX.utils.sheet_to_json(ws, { raw: false, defval: '' });
+      const bulanId = sn.toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');
+      if (!bulanList.find(b => b.id === bulanId)) {
+        bulanList.push({ id: bulanId, nama: sn, saldoAwal: 0, keuntungan: 0 });
+      }
+      rows.forEach(r => {
+        if (!r.TANGGAL || (!r.MASUK && !r.KELUAR)) return;
+        transaksi.push({
+          id: nextTrxId++,
+          tanggal: excelDateToStr(r.TANGGAL),
+          nama: String(r.NAMA||'').toUpperCase(),
+          kelas: r.KELAS||'', ket: r.KETERANGAN||'',
+          masuk: parseFloat(String(r.MASUK||'').replace(/[^0-9.-]/g,'')) || 0,
+          keluar: parseFloat(String(r.KELUAR||'').replace(/[^0-9.-]/g,'')) || 0,
+          bulanId,
+        });
+        trxCount++;
+      });
+    }
+
+    save();
+    document.getElementById('preview-system').innerHTML = `<span style="color:var(--green);font-weight:700;">✅ Import selesai: ${pemCount} pemesanan, ${trxCount} transaksi!</span>`;
+    toast(`✅ Import sistem berhasil: ${pemCount} pemesanan + ${trxCount} transaksi`, '#16a34a');
+    if (currentPage === 'pemesanan') renderPemesanan();
+    if (currentPage === 'transaksi') renderTransaksiPage();
+    renderDashboard();
+  } catch(e) {
+    toast('❌ ' + e, '#dc2626');
+    document.getElementById('preview-system').innerHTML = `<span style="color:var(--red);">❌ ${e}</span>`;
+  }
+}
+
+function resetAllData() {
+  if (!confirm('⚠️ HAPUS SEMUA DATA? Tindakan ini tidak bisa dibatalkan!')) return;
+  if (!confirm('Yakin benar-benar ingin menghapus semua data?')) return;
+  pemesanan = []; transaksi = [];
+  bulanList = [{ id: 'bulan_baru', nama: 'Bulan Baru', saldoAwal: 0, keuntungan: 0 }];
+  nextPemId = 1; nextTrxId = 1;
+  save();
+  closeModal('modal-import');
+  toast('🗑 Semua data telah dihapus', '#dc2626');
+  renderDashboard();
+}
+
+// ======================= INIT =======================
+renderDashboard();
+</script>
+<!-- ==================== MODAL IMPORT ==================== -->
+<div id="modal-import" class="modal-overlay" onclick="closeModalOutside(event,'modal-import')">
+  <div class="modal" style="max-width:620px;">
+    <div class="modal-title">⬆ Import Data dari Excel</div>
+
+    <div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:13px;color:#92400e;">
+      ⚠️ <strong>Perhatian:</strong> Import akan <u>menambahkan</u> data baru ke data yang sudah ada. Data lama tidak akan terhapus. Jika ingin reset total, gunakan tombol "Hapus Semua Data" di bawah.
+    </div>
+
+    <!-- Import Pemesanan -->
+    <div style="border:1.5px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;">
+      <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px;">📋 Import PEMESANAN.xlsx</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+        Format kolom yang dikenali: <strong>NOTA TANGGAL, NAMA, L/P, KELAS, SIZE, SERAGAM, BELI, JUAL, KEUNTUNGAN, PEMBAYARAN, TUJUAN, PELUNASAN, KLAIM, KETERANGAN</strong>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <input type="file" id="file-pemesanan" accept=".xlsx,.xls" style="font-size:13px;font-family:inherit;" onchange="previewImport('pemesanan')">
+        <button class="btn btn-primary btn-sm" onclick="doImportPemesanan()">⬆ Import Pemesanan</button>
+      </div>
+      <div id="preview-pemesanan" style="margin-top:10px;font-size:12px;color:var(--muted);"></div>
+    </div>
+
+    <!-- Import Transaksi -->
+    <div style="border:1.5px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;">
+      <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px;">💰 Import TRANSAKSI_2025.xlsx</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+        Mendukung file multi-sheet (tiap sheet = satu bulan). Format kolom: <strong>TANGGAL, Nama, Kelas, Keterangan, Masuk, Keluar</strong>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <input type="file" id="file-transaksi" accept=".xlsx,.xls" style="font-size:13px;font-family:inherit;" onchange="previewImport('transaksi')">
+        <button class="btn btn-primary btn-sm" onclick="doImportTransaksi()">⬆ Import Transaksi</button>
+      </div>
+      <div id="preview-transaksi" style="margin-top:10px;font-size:12px;color:var(--muted);"></div>
+    </div>
+
+    <!-- Import Universal (Export kita sendiri) -->
+    <div style="border:1.5px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;">
+      <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px;">🔄 Import dari Export Sistem Ini</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+        Import file Excel yang sebelumnya di-export dari sistem ini (Koperasi_AlBayan_Export.xlsx).
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <input type="file" id="file-system" accept=".xlsx,.xls" style="font-size:13px;font-family:inherit;" onchange="previewImport('system')">
+        <button class="btn btn-primary btn-sm" onclick="doImportSystem()">🔄 Import Sistem</button>
+      </div>
+      <div id="preview-system" style="margin-top:10px;font-size:12px;color:var(--muted);"></div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:14px;display:flex;justify-content:space-between;align-items:center;">
+      <button class="btn btn-danger btn-sm" onclick="resetAllData()">🗑 Hapus Semua Data</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-import')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast" style="position:fixed;bottom:24px;right:24px;background:var(--navy);color:white;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:999;display:none;box-shadow:0 4px 20px rgba(0,0,0,0.3);max-width:320px;"></div>
+
+</body>
+</html>
